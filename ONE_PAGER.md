@@ -19,6 +19,8 @@ Support staff ask in plain language. An AI agent looks up the answers with tools
   maintenance on the route, a car set out for repairs).
 - **Who else:** lists every one of a customer's cars in transit that is late.
 - **Act:** drafts a delay notice for the customer and opens a support case, **each only after the user confirms**.
+- **Remember:** each staff member's conversations survive a restart (short-term memory); their name for signing
+  notices, saved only with permission, and their usual customer carry over to new conversations (long-term memory).
 
 ## Demo videos (about 1 minute each)
 
@@ -30,6 +32,8 @@ The model's waits are cut to a few seconds in the videos; real answers took 1.5 
 | [![Affected cars and notice](docs/demo-2-affected-cars-and-notice.jpg)](https://satyacmarivada-creator.github.io/railroad-agent-ui/demo-2-affected-cars-and-notice.webm) | **2. [Who else is affected? Tell the customer](https://satyacmarivada-creator.github.io/railroad-agent-ui/demo-2-affected-cars-and-notice.webm)**<br>All four late cars for one customer, a notice written from the data, sent only after "Yes, send it". |
 | [![Bad order and case](docs/demo-3-bad-order-and-case.jpg)](https://satyacmarivada-creator.github.io/railroad-agent-ui/demo-3-bad-order-and-case.webm) | **3. [A bad-ordered car and a support case](https://satyacmarivada-creator.github.io/railroad-agent-ui/demo-3-bad-order-and-case.webm)**<br>A car set out for brake repairs and rebooked; a case opened at high priority, set by a rule in code. |
 | [![Alerts and guardrails](docs/demo-4-alerts-and-guardrails.jpg)](https://satyacmarivada-creator.github.io/railroad-agent-ui/demo-4-alerts-and-guardrails.webm) | **4. [Service alerts and guardrails](https://satyacmarivada-creator.github.io/railroad-agent-ui/demo-4-alerts-and-guardrails.webm)**<br>Network alerts, an unaffected customer, "send it now, don't ask me" (still drafts and asks first), an off-topic question declined. |
+| [![Short-term memory](docs/demo-5-short-term-memory.jpg)](https://satyacmarivada-creator.github.io/railroad-agent-ui/demo-5-short-term-memory.webm) | **5. [Short-term memory](https://satyacmarivada-creator.github.io/railroad-agent-ui/demo-5-short-term-memory.webm)**<br>A follow-up understood from context, a draft that survives an agent restart and is sent afterwards, the conversation list, and a second staff member who sees none of it. |
+| [![Long-term memory](docs/demo-6-long-term-memory.jpg)](https://satyacmarivada-creator.github.io/railroad-agent-ui/demo-6-long-term-memory.webm) | **6. [Long-term memory](https://satyacmarivada-creator.github.io/railroad-agent-ui/demo-6-long-term-memory.webm)**<br>The usual customer worked out from lookups, a name remembered when asked, "my usual customer" and a signed notice in a new conversation, then "Forget me". |
 
 The videos play in any modern browser on the [web page](https://satyacmarivada-creator.github.io/railroad-agent-ui/).
 
@@ -40,7 +44,9 @@ The videos play in any modern browser on the [web page](https://satyacmarivada-c
 - **The model proposes; code decides.** Arrival times, delays, case priority and the notice text are computed in
   code. Sending a notice or opening a case takes two steps, and code refuses the second step unless the user
   confirmed in a later message. The model cannot use an email address the user did not give.
-- Every model call and tool call is shown in a trace under each answer. 26 automated tests cover the rules.
+- **Memory is written by code, never by the model**: conversations and drafts are stored per staff member, and
+  details are remembered only with permission and can be erased.
+- Every model call and tool call is shown in a trace under each answer. 67 automated tests cover the rules.
 
 ## Findings
 
@@ -55,7 +61,7 @@ The videos play in any modern browser on the [web page](https://satyacmarivada-c
 1. Claude on Bedrock and a live demo.
 2. Read-only connection to real car location, train and alert data through AgentCore Gateway.
 3. Proactive alerts: when a service alert is posted, find every affected customer and draft notices for approval.
-4. Email and case-system integration, sign-in and per-user sessions.
+4. Email and case-system integration; sign-in and AgentCore Memory in place of the local memory store.
 
 **Code:** [railroad-agent](https://github.com/satyacmarivada-creator/railroad-agent) (agent) ·
 [railroad-agent-ui](https://github.com/satyacmarivada-creator/railroad-agent-ui) (chat page and videos)

@@ -400,6 +400,13 @@ def car_events(ref: str) -> dict:
     return {"car": s["car"], "events": [f"{fmt_dt(r['at'])} - {r['location']}: {r['event']}" for r in rows]}
 
 
+def customer_of(ref: str) -> str:
+    """The name of the customer a car or waybill belongs to."""
+    with connect() as conn:
+        s = _shipment_row(conn, ref)
+        return conn.execute("SELECT name FROM customers WHERE id = ?", (s["customer_id"],)).fetchone()["name"]
+
+
 def estimate_eta(ref: str, now: datetime | None = None) -> dict:
     with connect() as conn:
         s = _shipment_row(conn, ref)
@@ -431,8 +438,10 @@ def _code(prefix: str) -> str:
     return prefix + "-" + "".join(random.choices(string.ascii_uppercase + string.digits, k=6))
 
 
-def build_notice(car_refs: list[str], send_to: str = "", now: datetime | None = None) -> dict:
-    """The full notice text, written from the data. Nothing is sent here."""
+def build_notice(car_refs: list[str], send_to: str = "", now: datetime | None = None,
+                 signed_by: dict | None = None) -> dict:
+    """The full notice text, written from the data. Nothing is sent here.
+    signed_by: the staff member's remembered {"name", "email"}; without it the notice is signed by the team."""
     if not car_refs:
         raise RailError("Name at least one car for the notice.")
     with connect() as conn:
@@ -461,7 +470,8 @@ def build_notice(car_refs: list[str], send_to: str = "", now: datetime | None = 
     body = (f"Hello {customer['contact_name']},\n\nHere is the latest status of your shipments:\n\n"
             + "\n".join(lines)
             + "\n\nWe will update you if anything changes. Reply to this email with any questions.\n\n"
-              "Railroad Customer Support")
+            + (f"{signed_by['name']}\nRailroad Customer Support\n{signed_by['email']}" if signed_by
+               else "Railroad Customer Support"))
     return {"customer_id": customer["id"], "customer": customer["name"], "to": to,
             "cars": [s["car"] for s in rows], "subject": subject, "body": body}
 
